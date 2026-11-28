@@ -2,7 +2,11 @@
 
 from __future__ import annotations
 
+from datetime import datetime
+import time
 from typing import Any
+
+from homeassistant.util import dt as dt_util
 
 from homeassistant.components.media_player import (
     BrowseMedia,
@@ -88,6 +92,30 @@ class OneTvMediaPlayer(OneTvEntity, MediaPlayerEntity):
     def media_title(self) -> str | None:
         prog = self._tv.get("program", {})
         return prog.get("title") or self.media_channel
+
+    @property
+    def media_duration(self) -> int | None:
+        prog = self._tv.get("program", {})
+        if self._tv.get("mode") == "1224":
+            dur = prog.get("durationSec", 0)
+            return int(dur) if dur > 0 else None
+        start_ms = prog.get("startMs", 0)
+        end_ms = prog.get("endMs", 0)
+        return int((end_ms - start_ms) / 1000) if end_ms > start_ms > 0 else None
+
+    @property
+    def media_position(self) -> int | None:
+        prog = self._tv.get("program", {})
+        start_ms = prog.get("startMs", 0)
+        end_ms = prog.get("endMs", 0)
+        if end_ms > start_ms > 0:
+            now_ms = int(time.time() * 1000)
+            return max(0, min(int((end_ms - start_ms) / 1000), int((now_ms - start_ms) / 1000)))
+        return None
+
+    @property
+    def media_position_updated_at(self) -> datetime | None:
+        return dt_util.utcnow() if self.media_position is not None else None
 
     @property
     def media_image_url(self) -> str | None:
