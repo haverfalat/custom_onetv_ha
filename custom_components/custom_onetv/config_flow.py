@@ -5,10 +5,14 @@ from __future__ import annotations
 import logging
 from typing import Any
 
+from aiohttp import ClientTimeout
 import voluptuous as vol
 
 from homeassistant import config_entries
-from homeassistant.components.zeroconf import ZeroconfServiceInfo
+try:
+    from homeassistant.helpers.service_info.zeroconf import ZeroconfServiceInfo
+except ImportError:
+    from homeassistant.components.zeroconf import ZeroconfServiceInfo  # type: ignore[no-redef]
 from homeassistant.data_entry_flow import FlowResult
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
@@ -29,7 +33,7 @@ class CustomOneTvConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     async def _probe_tv(self, host: str, port: int) -> bool:
         session = async_get_clientsession(self.hass)
         try:
-            async with session.get(f"http://{host}:{port}/health", timeout=4) as resp:
+            async with session.get(f"http://{host}:{port}/health", timeout=ClientTimeout(total=4)) as resp:
                 return resp.status == 200
         except Exception:
             return False

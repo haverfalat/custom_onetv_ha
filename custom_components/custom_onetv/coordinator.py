@@ -6,7 +6,7 @@ from datetime import timedelta
 import logging
 from typing import Any
 
-from aiohttp import ClientError
+from aiohttp import ClientError, ClientTimeout
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
@@ -46,7 +46,7 @@ class OneTvCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         tv_state: dict[str, Any] = {}
         tv_online = False
         try:
-            async with self.session.get(f"{self.tv_base}/api/state", timeout=3) as resp:
+            async with self.session.get(f"{self.tv_base}/api/state", timeout=ClientTimeout(total=3)) as resp:
                 if resp.status == 200:
                     tv_state = await resp.json(content_type=None)
                     tv_online = True
@@ -55,7 +55,7 @@ class OneTvCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
         if tv_online and (not self.channels or self._tick % 20 == 0):
             try:
-                async with self.session.get(f"{self.tv_base}/api/channels", timeout=4) as resp:
+                async with self.session.get(f"{self.tv_base}/api/channels", timeout=ClientTimeout(total=4)) as resp:
                     if resp.status == 200:
                         data = await resp.json(content_type=None)
                         self.channels = data.get("channels", [])
@@ -64,7 +64,7 @@ class OneTvCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
         backend_state: dict[str, Any] = {}
         try:
-            async with self.session.get(f"{self.backend_url}/api/state", timeout=3) as resp:
+            async with self.session.get(f"{self.backend_url}/api/state", timeout=ClientTimeout(total=3)) as resp:
                 if resp.status == 200:
                     raw = await resp.json(content_type=None)
                     backend_state = raw.get("state", {})
@@ -83,7 +83,7 @@ class OneTvCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
     async def async_tv_post(self, path: str, payload: dict[str, Any]) -> bool:
         try:
-            async with self.session.post(f"{self.tv_base}{path}", json=payload, timeout=4) as resp:
+            async with self.session.post(f"{self.tv_base}{path}", json=payload, timeout=ClientTimeout(total=4)) as resp:
                 ok = resp.status == 200
                 if ok:
                     await self.async_request_refresh()
@@ -94,7 +94,7 @@ class OneTvCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
     async def async_backend_post(self, path: str, payload: dict[str, Any]) -> bool:
         try:
-            async with self.session.post(f"{self.backend_url}{path}", json=payload, timeout=6) as resp:
+            async with self.session.post(f"{self.backend_url}{path}", json=payload, timeout=ClientTimeout(total=6)) as resp:
                 ok = resp.status == 200
                 if ok:
                     await self.async_request_refresh()
