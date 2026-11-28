@@ -1,0 +1,50 @@
+notify:
+  name: Send TV Notification
+  description: Show a notification banner on the Custom OneTV screen.
+  fields:
+    title:
+      name: Title
+      default: "Home Assistant"
+      selector:
+        text:
+    message:
+      name: Message
+      required: true
+      selector:
+        text:
+    duration:
+      name: Duration (ms)
+      default: 6000
+      selector:
+        number:
+          min: 1000
+          max: 30000
+          step: 500
+
+add_1224_video:
+  name: Add Channel 1224 Video
+  description: Download a YouTube looping clip to the Channel 1224 backend.
+  fields:
+    url:
+      name: YouTube URL
+      required: true
+      selector:
+        text:
+    title:
+      name: Custom Title
+      selector:
+        text:
+    start_sec:
+      name: Start Offset (seconds)
+      default: 0
+      selector:
+        number:
+          min: 0
+          max: 36000
+    duration_sec:
+      name: Duration (seconds)
+      default: 1800
+      selector:
+        number:
+          min: 30
+          max: 7200

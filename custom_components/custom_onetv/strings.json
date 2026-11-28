@@ -1,0 +1,25 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to Custom OneTV",
+        "description": "Enter your Android TV IP (auto-updated automatically via mDNS if DHCP changes) and the Channel 1224 backend URL.",
+        "data": {
+          "host": "TV IP Address",
+          "port": "TV API Port",
+          "backend_url": "1224 Backend URL"
+        }
+      },
+      "zeroconf_confirm": {
+        "title": "Discovered Custom OneTV",
+        "description": "Found Custom OneTV at {host}:{port}. Confirm to add it to Home Assistant.",
+        "data": {
+          "backend_url": "1224 Backend URL"
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Custom OneTV is already configured (DHCP IP updated if changed)."
+    }
+  }
+}
